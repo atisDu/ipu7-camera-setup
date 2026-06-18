@@ -6,7 +6,6 @@ Hardware: ThinkPad X9-14, Lunar Lake, Sony IMX471 sensor.
 The end result: `icamerasrc` GStreamer plugin produces hardware-ISP-processed NV12 frames via PSys,  
 exposed to Firefox and other apps as a PipeWire camera node with much better quality than the SoftISP that was the only available option for this camera sensor.
 
-Installation steps below
 
 ---
 
@@ -145,7 +144,7 @@ systemctl --user stop  ipu7-camera-bridge   # turn camera off
 
 ---
 
-## Installation order
+## Installation 
 
 1. Build and install `ipu7-drivers` (patched) via DKMS
 2. Build and install `ipu7-camera-hal` (patched)
