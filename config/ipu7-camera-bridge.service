@@ -1,0 +1,11 @@
+[Unit]
+Description=IPU7 Camera Bridge
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/ipu7-camera
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

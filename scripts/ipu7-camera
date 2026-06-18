@@ -1,0 +1,8 @@
+#!/bin/bash
+exec env PIPEWIRE_PROPS='media.class=Video/Source media.role=Camera node.name=ipu7-camera node.description="IPU7 Camera"' \
+    gst-launch-1.0 icamerasrc \
+    ! video/x-raw,format=NV12,width=1920,height=1080 \
+    ! videoflip method=rotate-180 \
+    ! videoconvert \
+    ! video/x-raw,format=YUY2,width=1920,height=1080 \
+    ! pipewiresink mode=provide
