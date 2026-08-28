@@ -157,6 +157,53 @@ systemctl --user stop  ipu7-camera-bridge   # turn camera off
 
 ## Testing
 
+This repository includes automated test scripts to verify the IPU7 camera setup.
+
+### Quick verification
+
+Run the built-in diagnostic to check system setup:
+
+```bash
+./tests/diagnose-setup.sh
+```
+
+### Verify GStreamer pipeline
+
+Test if the camera produces frames at NV12 1920×1080:
+
+```bash
+./tests/verify-gst-pipeline.sh
+```
+
+Expected output: `✅ SUCCESS: Pipeline produced at least 1 frame (num-buffers=1)`
+
+### Verify ipu7-camera script
+
+Test if the camera bridge script works without errors:
+
+```bash
+./tests/verify-ipu7-camera.sh
+```
+
+Expected output: `✅ SUCCESS: ipu7-camera script ran`
+
+### Full reproduction test with logs
+
+Run the complete reproduction test, which captures system state, dmesg, logs, and error analysis:
+
+```bash
+./scripts/test-ipu7-reproduction.sh
+```
+
+This creates a dated directory in `tests/reproduction-logs/run-YYYYMMDD-HHMMSS/` with:
+- System state (device nodes, kernel modules, configs)
+- dmesg output before and after
+- GStreamer pipeline output with caps negotiation details
+- ipu7-camera bridge script output
+- Error analysis summary
+
+### Manual testing
+
 ```bash
 # Verify PSys produces a frame (1 buffer, no display)
 cameraDebug=127 timeout 5 gst-launch-1.0 icamerasrc \
@@ -169,6 +216,42 @@ ipu7-camera
 
 A successful run shows no `CamHAL[ERR]` lines and the AIQ writes ~41 KB of AIQD statistics,  
 confirming real frames were processed through the hardware ISP.
+
+---
+
+## Troubleshooting
+
+If you encounter issues, see the **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** for:
+
+- Common errors and how to fix them
+- Diagnostic steps to identify root causes
+- Advanced debugging techniques
+- Where to find upstream issues
+
+### Common Issues
+
+**"could not link camerasrc0 to videoflip0"** (caps negotiation failure)
+→ Check if sensor config has SRGGB10 Bayer format; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#issue-1-could-not-link-camerasrc0-to-videoflip0)
+
+**"No sensors available"** (sensor discovery failed)
+→ Verify config file exists and syntax is valid; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#issue-2-no-sensors-available-ipu7-camera-logs)
+
+**"readlink sysName failed ret -1"** (PSys device missing)
+→ Check if PSys kernel module is loaded; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#issue-3-readlink-sysname-failed-ret--1-psys-device-not-found)
+
+**DKMS build fails with "unsupported compiler"** (clang kernel)
+→ Upgrade ipu7-drivers to fix/kernel-7.0-cachyos branch; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#issue-4-dkms-build-fails-on-cachyos-or-clang-built-kernel)
+
+---
+
+## Related Documentation
+
+- **[Root Cause Analysis Report](../diagnosis-report.md)** — Detailed technical analysis of each failure
+- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** — How to diagnose and fix issues
+- **[ipu7-drivers](https://github.com/atisDu/ipu7-drivers)** — PSys kernel driver  
+  Fix branch: `fix/kernel-7.0-cachyos` (kernel 7.0.x compatibility, clang support)
+- **[ipu7-camera-hal](https://github.com/atisDu/ipu7-camera-hal)** — Camera HAL and sensor configs  
+  Fix branch: `fix/imx471-lunar-lake` (IMX471 Bayer format, privacy shutter, cmake)
 
 ---
 
